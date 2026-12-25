@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXT CREATOR · AI 造物主</title>
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #08090d;
+      color: #fafafa;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(17, 18, 23, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 42px rgba(56, 189, 248, 0.16);
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #38bdf8;
+      margin: 0 auto 16px;
+      box-shadow: 0 0 18px #38bdf8;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.25); opacity: 1; } }
+    h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    p { font-size: 13px; color: #a1a1aa; margin-top: 8px; line-height: 1.6; }
+    .btn {
+      display: none;
+      margin-top: 18px;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: #fafafa;
+      color: #09090b;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="dot"></div>
+    <h1>NEXT CREATOR · AI 造物主</h1>
+    <p id="status">正在连接最新在线展馆…</p>
+    <a id="goBtn" class="btn" href="#">立即进入系统</a>
+  </div>
+  <script>
+    (async function () {
+      const statusEl = document.getElementById('status');
+      const goBtn = document.getElementById('goBtn');
+      try {
+        const res = await fetch('./target.json?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        const base = String(data.url || '').replace(/\/+$/, '');
+        if (!base) throw new Error('暂未配置在线地址');
+        const params = new URLSearchParams(window.location.search);
+        const to = params.get('to') || '';
+        const dest = to && to.startsWith('/') ? base + to : base;
+        goBtn.href = dest;
+        goBtn.style.display = 'inline-block';
+        statusEl.textContent = '已就绪，正在自动进入…';
+        window.location.replace(dest);
+      } catch (e) {
+        statusEl.textContent = '服务暂未开机，请联系老师开启服务后刷新重试。';
+      }
+    })();
+  </script>
+</body>
+</html>
